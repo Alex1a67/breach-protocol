@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BREACH PROTOCOL // NETRUNNER OS v4.0</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="matrixCanvas"></canvas>
+<canvas id="pipesCanvas"></canvas>
+<canvas id="glitchCanvas"></canvas>
+
+<!-- CIRCUIT BORDER LINES -->
+<div class="circuit-border">
+  <div class="circuit-line" style="top:12%;animation-delay:-1s;animation-duration:7s"></div>
+  <div class="circuit-line" style="top:38%;animation-delay:-3s;animation-duration:5s"></div>
+  <div class="circuit-line" style="top:62%;animation-delay:-5s;animation-duration:9s"></div>
+  <div class="circuit-line" style="top:88%;animation-delay:-2s;animation-duration:6s"></div>
+  <div class="circuit-line-v" style="left:18%;animation-delay:-2s;animation-duration:6s"></div>
+  <div class="circuit-line-v" style="left:42%;animation-delay:-4s;animation-duration:10s"></div>
+  <div class="circuit-line-v" style="left:68%;animation-delay:-0.5s;animation-duration:7s"></div>
+  <div class="circuit-line-v" style="left:88%;animation-delay:-6s;animation-duration:8s"></div>
+</div>
+<div class="corner corner-tl"></div>
+<div class="corner corner-tr"></div>
+<div class="corner corner-bl"></div>
+<div class="corner corner-br"></div>
+<div class="scanlines"></div>
+
+<!-- NAVBAR SLIDE PANEL -->
+<div id="navPanel" class="nav-panel">
+  <!-- filled by JS -->
+</div>
+<div id="navOverlay" class="nav-overlay" onclick="closeNav()"></div>
+
+<!-- LOADING SCREEN -->
+<div id="loadingScreen">
+  <div class="boot-logo">BREACH<span>PROTOCOL</span>&nbsp;<span class="boot-ver">// v4.0</span></div>
+  <div class="boot-terminal" id="bootTerminal"></div>
+  <div class="boot-progress-wrap">
+    <div class="boot-progress-label">
+      <span>NEURAL LINK INITIALIZATION</span>
+      <span id="bootPercent">0%</span>
+    </div>
+    <div class="boot-progress-bar">
+      <div class="boot-progress-fill" id="bootProgressFill"></div>
+    </div>
+  </div>
+</div>
+
+<!-- WIN/LOSE OVERLAY -->
+<div id="overlay" style="display:none;">
+  <div class="overlay-warning" id="overlayBox">
+    <div class="overlay-icon" id="overlayIcon">⚠</div>
+    <div class="overlay-title glitch-text" id="overlayTitle" data-text=""></div>
+    <div class="overlay-sub" id="overlaySub"></div>
+    <div class="overlay-time-display" id="overlayTimeDisplay"></div>
+    <div class="overlay-stars" id="overlayStars"></div>
+    <div class="overlay-earnings" id="overlayEarnings" style="display:none;"></div>
+    <div class="overlay-next-info" id="overlayNextInfo" style="display:none;"></div>
+    <button class="btn btn-overlay" id="overlayBtn" onclick="overlayAction()"></button>
+  </div>
+</div>
+
+<!-- MAIN GAME UI -->
+<div id="gameUI">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+
+    <!-- BRAND / NAV TOGGLE -->
+    <div class="brand" onclick="toggleNav()" title="Open Menu">
+      <div class="brand-icon"></div>
+      <div class="brand-name-wrap">
+        <div class="brand-name">BREACH PROTOCOL</div>
+        <div class="brand-sub">≡ MENU</div>
+      </div>
+    </div>
+
+    <!-- TIMER BLOCK -->
+    <div class="timer-block">
+      <div class="timer-inner">
+        <div class="timer-label">BREACH TIME REMAINING</div>
+        <div class="timer-sub-row">
+          <div class="timer-bar"><div class="timer-bar-fill" id="timerBarFill"></div></div>
+          <div class="axis-arrow" id="axisIndicator">
+            <span class="axis-arrow-sym">→</span>
+            <span>SELECT FROM TOP ROW</span>
+          </div>
+        </div>
+      </div>
+      <div class="timer-value timer-waiting" id="timerDisplay">00:40</div>
+    </div>
+
+    <!-- LEVEL PIPS -->
+    <div class="level-block">
+      <div class="level-label">LEVEL</div>
+      <div class="level-pips" id="levelPips"></div>
+    </div>
+
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- CODE MATRIX -->
+    <div class="panel matrix-panel">
+      <div class="panel-header">
+        <div class="panel-icon">◈</div>
+        <div class="panel-title">CODE MATRIX</div>
+      </div>
+      <div class="matrix-body">
+        <div id="codeMatrix"></div>
+      </div>
+      <div class="hex-noise" id="hexNoise"></div>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="right-side">
+
+      <!-- SEQUENCE PANEL -->
+      <div class="panel sequence-panel">
+        <div class="panel-header">
+          <div class="panel-icon">▣</div>
+          <div class="panel-title">SEQUENCE REQUIRED TO UPLOAD</div>
+          <div class="seq-all-label">ALL LINES REQUIRED</div>
+        </div>
+        <div class="sequence-body" id="sequenceBody"></div>
+      </div>
+
+      <!-- BUFFER PANEL -->
+      <div class="panel buffer-panel">
+        <div class="buffer-header-row">
+          <div class="buffer-title">BUFFER</div>
+          <div class="buffer-count" id="bufferCount">0/0</div>
+        </div>
+        <div class="buffer-body" id="bufferBody"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="bottom-row">
+    <div class="status-text" id="statusText">
+      <span>SYSTEM READY</span> — Select a code from the top row to begin
+    </div>
+    <button class="btn btn-enter" id="enterBtn" onclick="pressEnter()" disabled title="Press ENTER after solving ≥1 line to advance (no stars)">
+      <span class="btn-key">↵</span> UPLOAD PARTIAL
+    </button>
+    <button class="btn btn-reset" onclick="resetCurrentLevel()" title="Press R to reset">
+      <span class="btn-key">R</span> RESET
+    </button>
+  </div>
+
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

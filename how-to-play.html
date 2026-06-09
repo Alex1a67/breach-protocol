@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BREACH PROTOCOL — HOW TO PLAY</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap');
+
+/* ── RESET & ROOT ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --green:#00ff00;
+  --yellow:#EDF500;
+  --cyan:#00ffff;
+  --red:#ff003c;
+  --pink:#ff00aa;
+  --bg:#040904;
+  --panel:rgba(0,16,0,0.82);
+  --border:rgba(0,220,0,0.18);
+  --dim:rgba(0,255,0,0.35);
+  --gG:0 0 8px #00ff00,0 0 22px rgba(0,255,0,0.35);
+  --gY:0 0 8px #EDF500,0 0 22px rgba(237,245,0,0.35);
+  --gC:0 0 8px #00ffff,0 0 22px rgba(0,255,255,0.35);
+  --gR:0 0 8px #ff003c,0 0 22px rgba(255,0,60,0.35);
+}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--green);
+  font-family:'Share Tech Mono',monospace;
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.65;
+}
+
+/* ── MATRIX RAIN ── */
+#rain{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:.055;pointer-events:none;}
+
+/* ── SCANLINES ── */
+.scanlines{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.13) 2px,rgba(0,0,0,0.13) 4px);
+  animation:scan 8s linear infinite;}
+@keyframes scan{0%{background-position-y:0;}100%{background-position-y:40px;}}
+
+/* ── CORNER BRACKETS ── */
+.corner{position:fixed;width:28px;height:28px;z-index:3;pointer-events:none;}
+.corner::before,.corner::after{content:'';position:absolute;background:var(--yellow);}
+.corner::before{width:100%;height:2px;}
+.corner::after{width:2px;height:100%;}
+.c-tl{top:8px;left:8px;}
+.c-tr{top:8px;right:8px;transform:scaleX(-1);}
+.c-bl{bottom:8px;left:8px;transform:scaleY(-1);}
+.c-br{bottom:8px;right:8px;transform:scale(-1);}
+
+/* ── MAIN WRAPPER ── */
+.wrapper{
+  position:relative;z-index:10;
+  max-width:900px;
+  margin:0 auto;
+  padding:40px 24px 80px;
+}
+
+/* ── PAGE HEADER ── */
+.page-header{
+  text-align:center;
+  margin-bottom:52px;
+  padding-bottom:28px;
+  border-bottom:1px solid rgba(237,245,0,0.2);
+  position:relative;
+}
+.page-header::after{
+  content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);
+  width:160px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--yellow),transparent);
+  box-shadow:var(--gY);
+}
+.logo-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:52px;height:52px;border:2px solid var(--yellow);position:relative;
+  margin-bottom:16px;box-shadow:var(--gY);
+}
+.logo-icon::before{content:'';position:absolute;width:55%;height:55%;border:1.5px solid var(--yellow);transform:rotate(45deg);}
+.page-title{
+  font-family:'Orbitron',monospace;font-size:clamp(22px,3.5vw,38px);font-weight:900;
+  color:var(--yellow);text-shadow:var(--gY);letter-spacing:5px;margin-bottom:6px;
+}
+.page-title span{color:var(--green);text-shadow:var(--gG);}
+.page-subtitle{font-size:clamp(10px,1.3vw,13px);color:var(--dim);letter-spacing:3px;font-family:'Rajdhani',sans-serif;font-weight:600;}
+
+/* ── BACK LINK ── */
+.back-link{
+  display:inline-flex;align-items:center;gap:8px;margin-bottom:32px;
+  font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;
+  color:rgba(0,255,0,0.5);text-decoration:none;border:1px solid rgba(0,255,0,0.2);
+  padding:6px 14px;transition:all .2s;
+}
+.back-link:hover{color:var(--green);border-color:var(--green);background:rgba(0,255,0,0.05);box-shadow:var(--gG);}
+
+/* ── SECTION ── */
+.section{
+  margin-bottom:44px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  position:relative;
+  overflow:hidden;
+}
+.section::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.5;
+}
+
+.section-header{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 20px;
+  border-bottom:1px solid rgba(0,200,0,0.12);
+  background:rgba(0,28,0,0.55);
+}
+.section-num{
+  font-family:'Orbitron',monospace;font-size:11px;font-weight:700;
+  color:var(--yellow);text-shadow:var(--gY);
+  width:28px;height:28px;border:1px solid rgba(237,245,0,0.4);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.section-title{
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:clamp(13px,1.8vw,18px);color:var(--yellow);
+  letter-spacing:3px;text-shadow:var(--gY);
+}
+.section-tag{
+  margin-left:auto;font-size:8px;color:rgba(237,245,0,0.35);
+  letter-spacing:2px;font-family:'Rajdhani',sans-serif;font-weight:700;
+}
+
+.section-body{padding:20px 22px 22px;}
+
+/* ── TEXT STYLES ── */
+p{font-size:clamp(12px,1.3vw,14px);color:rgba(0,255,0,0.75);margin-bottom:12px;line-height:1.75;}
+p:last-child{margin-bottom:0;}
+strong{color:var(--yellow);font-weight:700;}
+em{color:var(--cyan);font-style:normal;}
+
+/* ── TIPS GRID ── */
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:4px;}
+.tip-card{
+  border:1px solid rgba(0,200,0,0.15);background:rgba(0,10,0,0.5);
+  padding:14px 16px;position:relative;transition:border-color .2s;
+}
+.tip-card:hover{border-color:rgba(0,255,0,0.35);}
+.tip-label{
+  font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:2px;margin-bottom:6px;
+}
+.tip-label.green{color:var(--green);}
+.tip-label.yellow{color:var(--yellow);}
+.tip-label.cyan{color:var(--cyan);}
+.tip-label.red{color:var(--red);}
+.tip-label.pink{color:var(--pink);}
+.tip-text{font-size:12px;color:rgba(0,255,0,0.7);line-height:1.65;}
+
+/* ── STEP LIST ── */
+.step-list{display:flex;flex-direction:column;gap:10px;margin-top:4px;}
+.step{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:12px 14px;border-left:2px solid rgba(237,245,0,0.3);
+  background:rgba(0,8,0,0.4);transition:border-color .2s;
+}
+.step:hover{border-color:var(--yellow);}
+.step-n{
+  font-family:'Orbitron',monospace;font-size:10px;font-weight:700;
+  color:var(--yellow);flex-shrink:0;padding-top:1px;min-width:24px;
+}
+.step-body{flex:1;}
+.step-title{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--yellow);letter-spacing:1px;margin-bottom:3px;}
+.step-desc{font-size:12px;color:rgba(0,255,0,0.7);line-height:1.65;}
+
+/* ── DIAGRAM ── */
+.diagram{
+  margin:16px 0;background:rgba(0,4,0,0.6);border:1px solid rgba(0,200,0,0.2);
+  padding:16px;font-family:'Share Tech Mono',monospace;font-size:clamp(10px,1.1vw,12px);
+  overflow-x:auto;
+}
+.diagram-label{font-size:9px;color:var(--dim);letter-spacing:2px;margin-bottom:10px;font-family:'Rajdhani',sans-serif;}
+.d-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;}
+.d-row:last-child{margin-bottom:0;}
+.d-cell{
+  width:38px;height:38px;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;border:1px solid rgba(0,255,0,0.2);
+  background:rgba(0,16,0,0.5);color:var(--yellow);flex-shrink:0;
+}
+.d-cell.active{border-color:rgba(0,255,0,0.7);background:rgba(0,38,0,0.7);}
+.d-cell.picked{border-color:var(--cyan);color:var(--cyan);background:rgba(0,255,255,0.08);box-shadow:0 0 8px rgba(0,255,255,0.25);}
+.d-cell.used{color:rgba(0,255,0,0.2);border-color:rgba(0,255,0,0.08);background:rgba(0,0,0,0.3);}
+.d-cell.next{border-color:var(--yellow);color:var(--yellow);background:rgba(30,30,0,0.5);box-shadow:0 0 8px rgba(237,245,0,0.3);animation:pulse-y 1s infinite alternate;}
+@keyframes pulse-y{from{box-shadow:0 0 4px rgba(237,245,0,0.2);}to{box-shadow:0 0 14px rgba(237,245,0,0.6);}}
+.d-row-label{font-size:9px;color:var(--dim);letter-spacing:1px;margin-left:8px;white-space:nowrap;}
+.d-arrow{font-size:18px;color:var(--cyan);margin:0 4px;flex-shrink:0;}
+
+/* ── SEQUENCE DEMO ── */
+.seq-demo{margin:14px 0;}
+.seq-line{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+.seq-line-label{font-size:9px;color:var(--dim);letter-spacing:1px;min-width:110px;font-family:'Rajdhani',sans-serif;}
+.seq-box{
+  padding:4px 9px;border:1px solid rgba(0,255,0,0.25);background:rgba(0,18,0,0.5);
+  font-size:12px;font-weight:700;color:var(--green);font-family:'Share Tech Mono',monospace;
+}
+.seq-box.match{border-color:var(--green);background:rgba(0,55,0,0.7);box-shadow:0 0 8px rgba(0,255,0,0.3);}
+.seq-box.next-m{border-color:var(--cyan);box-shadow:0 0 8px rgba(0,255,255,0.4);animation:pulse-c .8s infinite alternate;}
+@keyframes pulse-c{from{box-shadow:0 0 4px rgba(0,255,255,0.2);}to{box-shadow:0 0 12px rgba(0,255,255,0.6);}}
+.seq-status-badge{font-size:10px;padding:3px 8px;border:1px solid;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:1px;margin-left:6px;}
+.badge-done{border-color:var(--green);color:var(--green);}
+.badge-prog{border-color:var(--cyan);color:var(--cyan);}
+.badge-pend{border-color:rgba(237,245,0,0.3);color:rgba(237,245,0,0.3);}
+
+/* ── BUFFER DEMO ── */
+.buf-demo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0;}
+.buf-slot{
+  width:38px;height:38px;border:1px dashed rgba(0,255,0,0.22);
+  background:rgba(0,9,0,0.4);display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:transparent;flex-shrink:0;
+}
+.buf-slot.on{border-color:rgba(237,245,0,0.5);background:rgba(18,28,0,0.65);color:var(--yellow);}
+.buf-slot.cur{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 10px rgba(0,255,255,0.35);}
+.buf-count{font-size:11px;color:var(--dim);margin-left:10px;}
+
+/* ── LEVEL TABLE ── */
+.level-table{width:100%;border-collapse:collapse;font-size:clamp(10px,1.1vw,12px);}
+.level-table th{
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:10px;letter-spacing:2px;
+  color:var(--yellow);padding:8px 12px;border-bottom:1px solid rgba(237,245,0,0.2);
+  text-align:left;background:rgba(0,20,0,0.5);
+}
+.level-table td{padding:7px 12px;border-bottom:1px solid rgba(0,200,0,0.08);color:rgba(0,255,0,0.75);vertical-align:top;}
+.level-table tr:hover td{background:rgba(0,30,0,0.3);}
+.level-table .lv{font-family:'Orbitron',monospace;color:var(--yellow);font-size:10px;}
+.level-table .hi{color:var(--cyan);}
+.level-table .warn{color:var(--red);}
+.lv-stars{color:rgba(237,245,0,0.5);letter-spacing:2px;}
+
+/* ── KEY BADGE ── */
+.key{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:22px;height:22px;padding:0 5px;
+  border:1px solid rgba(237,245,0,0.5);background:rgba(30,30,0,0.4);
+  font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--yellow);
+  vertical-align:middle;
+}
+
+/* ── CALLOUT ── */
+.callout{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px 16px;margin:14px 0;
+  border-left:3px solid;background:rgba(0,4,0,0.5);
+}
+.callout.info{border-color:var(--cyan);}
+.callout.warn{border-color:var(--yellow);}
+.callout.danger{border-color:var(--red);}
+.callout.success{border-color:var(--green);}
+.callout-icon{font-size:18px;flex-shrink:0;line-height:1.4;}
+.callout.info .callout-icon{color:var(--cyan);}
+.callout.warn .callout-icon{color:var(--yellow);}
+.callout.danger .callout-icon{color:var(--red);}
+.callout.success .callout-icon{color:var(--green);}
+.callout-text{font-size:12px;color:rgba(0,255,0,0.75);line-height:1.7;}
+.callout-text strong{color:var(--yellow);}
+
+/* ── STAR TIERS ── */
+.star-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:4px;}
+.star-card{border:1px solid;padding:14px 16px;text-align:center;}
+.star-card.s3{border-color:rgba(237,245,0,0.5);background:rgba(20,20,0,0.4);}
+.star-card.s2{border-color:rgba(0,200,0,0.3);background:rgba(0,14,0,0.4);}
+.star-card.s1{border-color:rgba(0,150,0,0.2);background:rgba(0,10,0,0.35);}
+.star-card.s0{border-color:rgba(255,0,60,0.3);background:rgba(14,0,0,0.4);}
+.star-icons{font-size:22px;letter-spacing:3px;margin-bottom:6px;}
+.s3 .star-icons{color:var(--yellow);text-shadow:var(--gY);}
+.s2 .star-icons{color:rgba(237,245,0,0.7);}
+.s1 .star-icons{color:rgba(0,255,0,0.6);}
+.s0 .star-icons{color:var(--red);text-shadow:var(--gR);}
+.star-label{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:11px;letter-spacing:2px;margin-bottom:4px;}
+.s3 .star-label{color:var(--yellow);}
+.s2 .star-label{color:rgba(237,245,0,0.7);}
+.s1 .star-label{color:rgba(0,255,0,0.6);}
+.s0 .star-label{color:var(--red);}
+.star-time{font-size:11px;color:rgba(0,255,0,0.55);}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(0,200,0,0.2),transparent);margin:18px 0;}
+
+/* ── QUICK REF TABLE ── */
+.qr-table{width:100%;border-collapse:collapse;}
+.qr-table td{padding:8px 12px;border-bottom:1px solid rgba(0,200,0,0.08);font-size:12px;}
+.qr-table td:first-child{color:var(--yellow);font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:1px;white-space:nowrap;width:160px;}
+.qr-table td:last-child{color:rgba(0,255,0,0.72);}
+.qr-table tr:hover td{background:rgba(0,25,0,0.3);}
+
+/* ── FOOTER ── */
+.page-footer{
+  text-align:center;margin-top:52px;padding-top:24px;
+  border-top:1px solid rgba(0,200,0,0.12);
+  font-size:10px;color:var(--dim);letter-spacing:2px;line-height:2;
+}
+.play-btn{
+  display:inline-flex;align-items:center;gap:10px;margin-top:16px;
+  padding:12px 32px;border:2px solid var(--yellow);
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;
+  letter-spacing:3px;color:var(--yellow);text-decoration:none;
+  text-shadow:var(--gY);transition:all .2s;background:rgba(237,245,0,0.04);
+}
+.play-btn:hover{background:rgba(237,245,0,0.1);box-shadow:var(--gY);}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:rgba(0,0,0,0.3);}
+::-webkit-scrollbar-thumb{background:rgba(0,200,0,0.3);}
+
+/* ── TOC ── */
+.toc{
+  background:rgba(0,10,0,0.6);border:1px solid rgba(0,200,0,0.15);
+  padding:16px 20px;margin-bottom:40px;
+}
+.toc-title{font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;color:var(--dim);margin-bottom:10px;}
+.toc-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px;}
+.toc-list a{font-size:12px;color:rgba(0,255,0,0.6);text-decoration:none;transition:color .15s;display:flex;align-items:center;gap:6px;padding:2px 0;}
+.toc-list a::before{content:'›';color:var(--yellow);}
+.toc-list a:hover{color:var(--green);}
+</style>
+</head>
+<body>
+
+<canvas id="rain"></canvas>
+<div class="scanlines"></div>
+<div class="corner c-tl"></div>
+<div class="corner c-tr"></div>
+<div class="corner c-bl"></div>
+<div class="corner c-br"></div>
+
+<div class="wrapper">
+
+  <!-- BACK LINK -->
+  <a href="index.html" class="back-link">← BACK TO GAME</a>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="logo-icon"></div>
+    <div class="page-title">BREACH <span>PROTOCOL</span></div>
+    <div class="page-subtitle">// OPERATOR FIELD MANUAL — HOW TO PLAY //</div>
+  </div>
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="toc">
+    <div class="toc-title">// QUICK NAVIGATION</div>
+    <ul class="toc-list">
+      <li><a href="#overview">What Is This Game</a></li>
+      <li><a href="#layout">Screen Layout</a></li>
+      <li><a href="#howto">How To Play — Step by Step</a></li>
+      <li><a href="#axis">The Axis Rule</a></li>
+      <li><a href="#sequences">Sequences (Daemons)</a></li>
+      <li><a href="#buffer">The Buffer</a></li>
+      <li><a href="#time">Timer &amp; Time Bonus</a></li>
+      <li><a href="#stars">Stars &amp; Scoring</a></li>
+      <li><a href="#partial">Partial Upload</a></li>
+      <li><a href="#levels">All 10 Levels</a></li>
+      <li><a href="#controls">Controls</a></li>
+      <li><a href="#tips">Strategies &amp; Tips</a></li>
+    </ul>
+  </div>
+
+
+  <!-- ① OVERVIEW -->
+  <div class="section" id="overview">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <div class="section-title">WHAT IS BREACH PROTOCOL?</div>
+      <div class="section-tag">INTRODUCTION</div>
+    </div>
+    <div class="section-body">
+      <p>You are a <strong>Netrunner</strong> — a hacker jacking into a corporate network. The system is protected by layers of ICE (Intrusion Countermeasure Electronics). To break through, you must upload <strong>daemon sequences</strong> by picking hex codes from a code matrix in the correct order.</p>
+      <p>There are <strong>10 levels</strong>, each harder than the last. Every level has a <strong>Code Matrix</strong> on the left and a list of <strong>Sequences to Upload</strong> on the right. You must complete <strong>every sequence</strong> to win the level. The faster you finish, the more stars you earn.</p>
+      <div class="callout warn">
+        <div class="callout-icon">⚠</div>
+        <div class="callout-text"><strong>IMPORTANT:</strong> The timer only starts when you click your very first code. Take a moment to study the matrix and plan your path before picking anything.</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ② SCREEN LAYOUT -->
+  <div class="section" id="layout">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <div class="section-title">SCREEN LAYOUT</div>
+      <div class="section-tag">UI GUIDE</div>
+    </div>
+    <div class="section-body">
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-label yellow">◈ CODE MATRIX (LEFT)</div>
+          <div class="tip-text">A grid of hex codes. This is where you click to pick codes. Highlighted cells show where you are allowed to click next. Dim cells cannot be selected right now.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-label green">▣ SEQUENCES (RIGHT TOP)</div>
+          <div class="tip-text">The list of daemon sequences you need to upload. Each line shows the exact codes you must enter in order. All lines must be completed to win.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-label cyan">BUFFER (RIGHT BOTTOM)</div>
+          <div class="tip-text">Slots that fill up as you click codes. Once full, the hack ends. The buffer is exactly 3 slots larger than the total codes needed — those 3 are your only safety margin.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-label yellow">⏱ TIMER (TOP CENTER)</div>
+          <div class="tip-text">Counts down from 40 seconds. Does NOT start until your first click. Turns red when under 10 seconds. Completing sequences adds bonus time.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-label green">→ / ↓ AXIS INDICATOR</div>
+          <div class="tip-text">Shows whether your next pick must be from a horizontal row (→) or a vertical column (↓). This alternates with every pick you make.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-label pink">≡ MENU (TOP LEFT)</div>
+          <div class="tip-text">Click the BREACH PROTOCOL logo to open the side menu. Change your operator name, view earnings per level, and jump to any unlocked level.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ③ HOW TO PLAY -->
+  <div class="section" id="howto">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <div class="section-title">HOW TO PLAY — STEP BY STEP</div>
+      <div class="section-tag">CORE GAMEPLAY</div>
+    </div>
+    <div class="section-body">
+      <div class="step-list">
+
+        <div class="step">
+          <div class="step-n">01</div>
+          <div class="step-body">
+            <div class="step-title">READ THE SEQUENCES BEFORE YOU TOUCH ANYTHING</div>
+            <div class="step-desc">Look at the <strong>Sequence Required to Upload</strong> panel on the right. These are the exact hex codes you need to enter into the matrix — in order, one sequence at a time. The timer has not started yet. Use this time wisely.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">02</div>
+          <div class="step-body">
+            <div class="step-title">CLICK YOUR FIRST CODE FROM THE TOP ROW</div>
+            <div class="step-desc">Your very first pick <strong>must come from the top row</strong> (Row 1) of the code matrix. All cells in Row 1 are highlighted. Click the one that matches the start of the first sequence you want to solve. <strong>This click starts the timer.</strong></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">03</div>
+          <div class="step-body">
+            <div class="step-title">ALTERNATE BETWEEN ROWS AND COLUMNS</div>
+            <div class="step-desc">After picking from a row, your next pick must come from the <strong>column</strong> that your last code was in. After picking from a column, your next pick must come from the <strong>row</strong> that last code was in. The direction indicator at the top tells you which axis is active. This rule is the heart of the puzzle.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">04</div>
+          <div class="step-body">
+            <div class="step-title">FILL THE SEQUENCES IN ORDER</div>
+            <div class="step-desc">As you pick codes, they appear in the <strong>Buffer</strong> at the bottom. The game checks your buffer continuously — if the last few codes you entered match a sequence exactly, that sequence lights up as <strong>SOLVED ✓</strong> and you earn its reward. <strong>All sequences must be solved to win.</strong></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">05</div>
+          <div class="step-body">
+            <div class="step-title">WIN BY SOLVING EVERYTHING — OR FAIL TRYING</div>
+            <div class="step-desc">The hack ends when either: <strong>(A)</strong> all sequences are solved — you win, <strong>(B)</strong> your buffer fills completely before all sequences are solved — buffer overflow, you fail, <strong>(C)</strong> the timer hits zero — time expired, you fail, or <strong>(D)</strong> you reach a dead end with no valid cells left to click — you fail.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ④ THE AXIS RULE -->
+  <div class="section" id="axis">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <div class="section-title">THE AXIS RULE — HOW MOVEMENT WORKS</div>
+      <div class="section-tag">CORE MECHANIC</div>
+    </div>
+    <div class="section-body">
+      <p>This is the most important rule in the game. Every pick you make <strong>locks the next pick to one row or column</strong>. You alternate between horizontal and vertical movement.</p>
+
+      <div class="diagram">
+        <div class="diagram-label">// EXAMPLE — 4×4 MATRIX. STEP BY STEP:</div>
+
+        <p style="font-size:11px;color:var(--dim);margin-bottom:10px;">STEP 1 — You must pick from ROW 1 (top row). You click <em>FF</em> in column 3.</p>
+        <div class="d-row">
+          <div class="d-cell active">1C</div>
+          <div class="d-cell active">6E</div>
+          <div class="d-cell picked">FF</div>
+          <div class="d-cell active">B4</div>
+          <div class="d-arrow">←</div><div class="d-row-label">ROW 1 — all active. You picked FF (col 3)</div>
+        </div>
+        <div class="d-row">
+          <div class="d-cell">A0</div><div class="d-cell">3F</div><div class="d-cell">8C</div><div class="d-cell">2D</div>
+        </div>
+        <div class="d-row">
+          <div class="d-cell">D1</div><div class="d-cell">E9</div><div class="d-cell">7A</div><div class="d-cell">55</div>
+        </div>
+        <div class="d-row">
+          <div class="d-cell">BD</div><div class="d-cell">C3</div><div class="d-cell">09</div><div class="d-cell">F8</div>
+        </div>
+
+        <div style="height:14px"></div>
+        <p style="font-size:11px;color:var(--dim);margin-bottom:10px;">STEP 2 — You picked from a ROW, so now you must pick from COLUMN 3. Only column 3 cells are active.</p>
+        <div class="d-row">
+          <div class="d-cell used">FF</div><div class="d-cell">6E</div><div class="d-cell used">FF</div><div class="d-cell">B4</div>
+        </div>
+        <div class="d-row">
+          <div class="d-cell">A0</div><div class="d-cell">3F</div><div class="d-cell next">8C</div><div class="d-cell">2D</div>
+          <div class="d-arrow">←</div><div class="d-row-label">COL 3 — only these cells active</div>
+        </div>
+        <div class="d-row">
+          <div class="d-cell">D1</div><div class="d-cell">E9</div><div class="d-cell next">7A</div><div class="d-cell">55</div>
+        </div>
+        <div class="d-row">
+          <div class="d-cell">BD</div><div class="d-cell">C3</div><div class="d-cell next">09</div><div class="d-cell">F8</div>
+        </div>
+
+        <div style="height:14px"></div>
+        <p style="font-size:11px;color:var(--dim);margin-bottom:10px;">STEP 3 — You pick <em>7A</em> from column 3 (row 3). Now you must pick from ROW 3.</p>
+        <div class="d-row">
+          <div class="d-cell used">FF</div><div class="d-cell">6E</div><div class="d-cell used"></div><div class="d-cell">B4</div>
+        </div>
+        <div class="d-row">
+          <div class="d-cell">A0</div><div class="d-cell">3F</div><div class="d-cell">8C</div><div class="d-cell">2D</div>
+        </div>
+        <div class="d-row">
+          <div class="d-cell next">D1</div><div class="d-cell next">E9</div><div class="d-cell picked">7A</div><div class="d-cell next">55</div>
+          <div class="d-arrow">←</div><div class="d-row-label">ROW 3 — all unused cells active</div>
+        </div>
+        <div class="d-row">
+          <div class="d-cell">BD</div><div class="d-cell">C3</div><div class="d-cell">09</div><div class="d-cell">F8</div>
+        </div>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-icon">ℹ</div>
+        <div class="callout-text">
+          <strong>The pattern is always:</strong> ROW → COLUMN → ROW → COLUMN → ...<br>
+          You start in a row, pick a code, then the column of that code becomes your lane.<br>
+          Pick from that column, then the row of that code becomes your lane. Repeat.
+        </div>
+      </div>
+
+      <div class="callout danger">
+        <div class="callout-icon">✕</div>
+        <div class="callout-text">
+          <strong>Dead End:</strong> If all cells in your current active row or column are already used, you are stuck — the hack fails immediately. Planning your path ahead is essential to avoid this.
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ⑤ SEQUENCES -->
+  <div class="section" id="sequences">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <div class="section-title">SEQUENCES (DAEMONS)</div>
+      <div class="section-tag">WHAT TO UPLOAD</div>
+    </div>
+    <div class="section-body">
+      <p>On the right side you see the <strong>Sequence Required to Upload</strong> panel. Each line is a daemon — a mini-program you need to upload into the system. To upload it, the exact codes in that sequence must appear <strong>consecutively</strong> in your buffer.</p>
+
+      <div class="callout warn">
+        <div class="callout-icon">⚠</div>
+        <div class="callout-text"><strong>ALL sequences must be completed.</strong> You cannot skip any daemon. If you run out of buffer space before finishing all of them, the hack fails. The only exception is the PARTIAL UPLOAD feature — see Section 09.</div>
+      </div>
+
+      <p>Here is what the sequence panel looks like mid-game:</p>
+
+      <div class="seq-demo">
+        <div class="seq-line">
+          <div class="seq-line-label">DATAMINE_PART_1<br><span style="font-size:9px;color:rgba(237,245,0,0.4);">500 €$</span></div>
+          <div class="seq-box match">FF</div>
+          <div class="seq-box match">B4</div>
+          <div class="seq-box match">55</div>
+          <div class="seq-box match">BD</div>
+          <div class="seq-status-badge badge-done">✓ DONE</div>
+        </div>
+        <div class="seq-line">
+          <div class="seq-line-label">DATAMINE_PART_2<br><span style="font-size:9px;color:rgba(237,245,0,0.4);">750 €$</span></div>
+          <div class="seq-box match">1C</div>
+          <div class="seq-box match">A0</div>
+          <div class="seq-box next-m">6E</div>
+          <div class="seq-box">C3</div>
+          <div class="seq-status-badge badge-prog">IN PROGRESS</div>
+        </div>
+        <div class="seq-line">
+          <div class="seq-line-label">DATAMINE_PART_3<br><span style="font-size:9px;color:rgba(237,245,0,0.4);">1000 €$</span></div>
+          <div class="seq-box">FF</div>
+          <div class="seq-box">8C</div>
+          <div class="seq-box">FF</div>
+          <div class="seq-status-badge badge-pend">PENDING</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <p><strong>How matching works:</strong> The game constantly scans your buffer for each sequence. As soon as the last codes you entered match a sequence exactly from beginning to end — that sequence is marked as solved. You do not need to complete them strictly in order — but the <strong>codes must appear consecutively in the buffer.</strong></p>
+
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-label cyan">GLOWING CYAN BOX</div>
+          <div class="tip-text">The next code the game is looking for in this sequence. Your last picks are matching so far — keep going to complete it.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-label green">FULLY LIT GREEN BOX</div>
+          <div class="tip-text">This code has been matched. The sequence is being completed progressively from left to right.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-label yellow">✓ CHECK MARK</div>
+          <div class="tip-text">This entire sequence is solved. You earned its €$ reward, and bonus time was added to your clock.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-label pink">◆ DIAMOND (DIM)</div>
+          <div class="tip-text">This sequence has not been started yet. No matching codes have been entered for it.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ⑥ BUFFER -->
+  <div class="section" id="buffer">
+    <div class="section-header">
+      <div class="section-num">06</div>
+      <div class="section-title">THE BUFFER — YOUR WORKING MEMORY</div>
+      <div class="section-tag">RESOURCE MANAGEMENT</div>
+    </div>
+    <div class="section-body">
+      <p>Every code you click goes into the <strong>Buffer</strong> — a row of slots at the bottom of the screen. The buffer is your working memory. Once it is full, the hack ends.</p>
+
+      <p><strong>Buffer size = total codes needed + 3.</strong> Those 3 extra slots are your only margin for error. You can make at most 3 "off-path" picks before the buffer is exhausted.</p>
+
+      <p>Example buffer for Level 4 (4 sequences × 4 codes = 16 total, buffer = 19):</p>
+      <div class="buf-demo">
+        <div class="buf-slot on">FF</div>
+        <div class="buf-slot on">B4</div>
+        <div class="buf-slot on">55</div>
+        <div class="buf-slot on">BD</div>
+        <div class="buf-slot on">1C</div>
+        <div class="buf-slot on">A0</div>
+        <div class="buf-slot cur">6E</div>
+        <div class="buf-slot"></div>
+        <div class="buf-slot"></div>
+        <div class="buf-slot"></div>
+        <div class="buf-slot"></div>
+        <div class="buf-slot"></div>
+        <div class="buf-slot"></div>
+        <div class="buf-slot"></div>
+        <div class="buf-slot"></div>
+        <div class="buf-slot"></div>
+        <div class="buf-slot"></div>
+        <div class="buf-slot"></div>
+        <div class="buf-slot"></div>
+        <div class="buf-count">7 / 19</div>
+      </div>
+
+      <div class="callout danger">
+        <div class="callout-icon">✕</div>
+        <div class="callout-text">
+          <strong>Buffer overflow = instant fail.</strong> If you fill the last slot without having solved all sequences, the hack ends with a failure — even if you were one pick away from finishing.
+        </div>
+      </div>
+
+      <div class="callout success">
+        <div class="callout-icon">✓</div>
+        <div class="callout-text">
+          <strong>Efficient routing wins.</strong> The ideal run uses the minimum number of picks. Every "wasted" pick (one that doesn't contribute to any sequence) eats into your 3-slot margin. Plan your path so as many picks as possible serve multiple sequences at once.
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ⑦ TIMER & BONUS -->
+  <div class="section" id="time">
+    <div class="section-header">
+      <div class="section-num">07</div>
+      <div class="section-title">TIMER &amp; TIME BONUS</div>
+      <div class="section-tag">TIME MANAGEMENT</div>
+    </div>
+    <div class="section-body">
+      <p>You have <strong>40 seconds</strong> per level. The clock does not start until you click your first code — use the waiting time to study the board.</p>
+
+      <div class="divider"></div>
+
+      <p><strong>Time Bonus:</strong> Every time you complete a sequence (daemon), time is added back to your clock. The amount depends on which level you are on:</p>
+
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-label yellow">LEVELS 1 — 4</div>
+          <div class="tip-text" style="font-size:16px;font-family:'Orbitron',monospace;color:var(--yellow)">+1s</div>
+          <div class="tip-text">per sequence solved</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-label cyan">LEVELS 5 — 7</div>
+          <div class="tip-text" style="font-size:16px;font-family:'Orbitron',monospace;color:var(--cyan)">+1.5s</div>
+          <div class="tip-text">per sequence (every 2 solves = +3s total)</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-label green">LEVELS 8 — 10</div>
+          <div class="tip-text" style="font-size:16px;font-family:'Orbitron',monospace;color:var(--green)">+2s</div>
+          <div class="tip-text">per sequence solved</div>
+        </div>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-icon">ℹ</div>
+        <div class="callout-text">
+          When time is added, the timer display flashes with a glitch effect — it may appear to jump upward (e.g. from 30 to 31). This is intentional: you earned that second back by completing a daemon. <strong>Time can never exceed the original 40 seconds.</strong>
+        </div>
+      </div>
+
+      <p style="margin-top:14px;">The timer bar at the top shows visually how much time remains. When it turns red and the numbers start blinking, you have <strong>10 seconds or less.</strong></p>
+    </div>
+  </div>
+
+
+  <!-- ⑧ STARS & SCORING -->
+  <div class="section" id="stars">
+    <div class="section-header">
+      <div class="section-num">08</div>
+      <div class="section-title">STARS &amp; SCORING</div>
+      <div class="section-tag">PERFORMANCE RATING</div>
+    </div>
+    <div class="section-body">
+      <p>After winning a level, you receive a star rating based on <strong>how fast you completed it</strong>. The time thresholds change as levels get harder.</p>
+
+      <div class="star-grid">
+        <div class="star-card s3">
+          <div class="star-icons">★★★</div>
+          <div class="star-label">PERFECT BREACH</div>
+          <div class="star-time">Finish under the fast time threshold<br>(varies by level)</div>
+        </div>
+        <div class="star-card s2">
+          <div class="star-icons" style="color:rgba(237,245,0,0.65);">★★☆</div>
+          <div class="star-label">CLEAN BREACH</div>
+          <div class="star-time">Finish under the medium threshold</div>
+        </div>
+        <div class="star-card s1">
+          <div class="star-icons" style="color:rgba(0,255,0,0.55);">★☆☆</div>
+          <div class="star-label">ROUGH BREACH</div>
+          <div class="star-time">Finish before time runs out</div>
+        </div>
+        <div class="star-card s0">
+          <div class="star-icons">⊗⊗⊗</div>
+          <div class="star-label">BREACH FAILED</div>
+          <div class="star-time">Timer expired, buffer overflow,<br>or dead end</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <p><strong>Per-level star thresholds</strong> (time in seconds from first click):</p>
+
+      <table class="level-table">
+        <thead>
+          <tr>
+            <th>LEVEL</th>
+            <th>★★★ (3 STARS)</th>
+            <th>★★☆ (2 STARS)</th>
+            <th>★☆☆ (1 STAR)</th>
+            <th>TIME BONUS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="lv">LV.1</td><td>Under 15s</td><td>Under 25s</td><td>Under 35s</td><td class="hi">+1s / seq</td></tr>
+          <tr><td class="lv">LV.2</td><td>Under 15s</td><td>Under 25s</td><td>Under 35s</td><td class="hi">+1s / seq</td></tr>
+          <tr><td class="lv">LV.3</td><td>Under 16s</td><td>Under 27s</td><td>Under 36s</td><td class="hi">+1s / seq</td></tr>
+          <tr><td class="lv">LV.4</td><td>Under 17s</td><td>Under 28s</td><td>Under 37s</td><td class="hi">+1s / seq</td></tr>
+          <tr><td class="lv">LV.5</td><td>Under 18s</td><td>Under 29s</td><td>Under 37s</td><td class="hi">+1.5s / seq</td></tr>
+          <tr><td class="lv">LV.6</td><td>Under 20s</td><td>Under 30s</td><td>Under 38s</td><td class="hi">+1.5s / seq</td></tr>
+          <tr><td class="lv">LV.7</td><td>Under 22s</td><td>Under 31s</td><td>Under 38s</td><td class="hi">+1.5s / seq</td></tr>
+          <tr><td class="lv">LV.8</td><td>Under 24s</td><td>Under 33s</td><td>Under 38s</td><td class="hi">+2s / seq</td></tr>
+          <tr><td class="lv">LV.9</td><td>Under 26s</td><td>Under 34s</td><td>Under 39s</td><td class="hi">+2s / seq</td></tr>
+          <tr><td class="lv">LV.10</td><td class="warn">Under 30s</td><td class="warn">Under 35s</td><td class="warn">Under 38s</td><td class="hi">+2s / seq</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout info" style="margin-top:14px;">
+        <div class="callout-icon">ℹ</div>
+        <div class="callout-text">Your best star rating and highest earnings for each level are saved automatically. You can always replay a level to improve your score — progress is stored in your browser.</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ⑨ PARTIAL UPLOAD -->
+  <div class="section" id="partial">
+    <div class="section-header">
+      <div class="section-num">09</div>
+      <div class="section-title">PARTIAL UPLOAD — ADVANCE WITHOUT ALL STARS</div>
+      <div class="section-tag">ESCAPE HATCH</div>
+    </div>
+    <div class="section-body">
+      <p>If you have solved <strong>at least one sequence</strong> but cannot complete the rest, you can choose to <strong>upload what you have</strong> and move on to the next level. This is not a win — but it is not a complete failure either.</p>
+
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-label cyan">HOW TO ACTIVATE</div>
+          <div class="tip-text">Once you solve your first sequence, the <strong>UPLOAD PARTIAL</strong> button at the bottom glows cyan and pulses. Click it — or press <span class="key">↵ ENTER</span> — to advance.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-label yellow">WHAT YOU GET</div>
+          <div class="tip-text">You receive €$ for every sequence you did complete. You do <strong>not</strong> receive any stars. The next level unlocks normally.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-label red">WHAT YOU LOSE</div>
+          <div class="tip-text">No stars means no perfect record for that level. You can return via the menu and redo the level any time to earn stars on a clean run.</div>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-icon">⚠</div>
+        <div class="callout-text"><strong>You cannot skip a level entirely.</strong> You must solve at least one sequence before partial upload becomes available. A level with zero sequences solved cannot be advanced past — retry or wait for the timer to expire.</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ⑩ ALL 10 LEVELS -->
+  <div class="section" id="levels">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <div class="section-title">ALL 10 LEVELS — DIFFICULTY OVERVIEW</div>
+      <div class="section-tag">PROGRESSION</div>
+    </div>
+    <div class="section-body">
+
+      <table class="level-table">
+        <thead>
+          <tr>
+            <th>LEVEL</th>
+            <th>GRID</th>
+            <th>DAEMONS</th>
+            <th>TOTAL CODES</th>
+            <th>BUFFER</th>
+            <th>MAX EARNINGS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="lv">LV.1</td><td>4 × 4</td><td>2</td><td>6</td><td>9</td><td class="hi">1,250 €$</td></tr>
+          <tr><td class="lv">LV.2</td><td>5 × 5</td><td>2</td><td>7</td><td>10</td><td class="hi">1,250 €$</td></tr>
+          <tr><td class="lv">LV.3</td><td>5 × 5</td><td>3</td><td>10</td><td>13</td><td class="hi">2,250 €$</td></tr>
+          <tr><td class="lv">LV.4</td><td>6 × 6</td><td>4</td><td>16</td><td>19</td><td class="hi">3,500 €$</td></tr>
+          <tr><td class="lv">LV.5</td><td>6 × 6</td><td>4</td><td>15</td><td>18</td><td class="hi">3,500 €$</td></tr>
+          <tr><td class="lv">LV.6</td><td>7 × 7</td><td>5</td><td>19</td><td>22</td><td class="hi">5,250 €$</td></tr>
+          <tr><td class="lv">LV.7</td><td>7 × 7</td><td>6</td><td>23</td><td>26</td><td class="hi">7,000 €$</td></tr>
+          <tr><td class="lv">LV.8</td><td>8 × 8</td><td>7</td><td>27</td><td>30</td><td class="hi">9,500 €$</td></tr>
+          <tr><td class="lv">LV.9</td><td>8 × 8</td><td>8</td><td>31</td><td>34</td><td class="hi">12,500 €$</td></tr>
+          <tr><td class="lv warn">LV.10</td><td class="warn">9 × 9</td><td class="warn">10</td><td class="warn">36</td><td class="warn">39</td><td class="warn">17,500 €$</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout warn" style="margin-top:16px;">
+        <div class="callout-icon">⚠</div>
+        <div class="callout-text"><strong>Level 10 is the endgame.</strong> A 9×9 grid with 10 sequences means you need to solve roughly one daemon every 3–4 seconds to earn 3 stars. You need extreme focus and a perfect planned path before your first click.</div>
+      </div>
+
+      <p style="margin-top:14px;">Completing a level for the first time <strong>unlocks the next level</strong>. You can replay any unlocked level at any time using the side menu.</p>
+    </div>
+  </div>
+
+
+  <!-- ⑪ CONTROLS -->
+  <div class="section" id="controls">
+    <div class="section-header">
+      <div class="section-num">11</div>
+      <div class="section-title">CONTROLS</div>
+      <div class="section-tag">KEYBOARD &amp; MOUSE</div>
+    </div>
+    <div class="section-body">
+      <table class="qr-table">
+        <tr>
+          <td><span class="key">CLICK</span> on matrix cell</td>
+          <td>Pick a hex code from the currently active row or column</td>
+        </tr>
+        <tr>
+          <td><span class="key">R</span> key or RESET button</td>
+          <td>Restart the current level from scratch. The grid is regenerated with a fresh guaranteed-solvable layout. Use this any time — during play, after a failure, anywhere.</td>
+        </tr>
+        <tr>
+          <td><span class="key">↵ ENTER</span> key or UPLOAD PARTIAL button</td>
+          <td>Submit a partial hack and advance — only available once at least 1 sequence is solved and not all sequences are complete</td>
+        </tr>
+        <tr>
+          <td><span class="key">ESC</span> key or ✕ button</td>
+          <td>Close the side menu (navbar)</td>
+        </tr>
+        <tr>
+          <td>Click <strong>BREACH PROTOCOL</strong> logo</td>
+          <td>Open / close the side menu</td>
+        </tr>
+        <tr>
+          <td>Menu → CONTINUE / RETRY</td>
+          <td>After a win or failure overlay appears, click the button to go to the next level or retry the same one</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- ⑫ TIPS -->
+  <div class="section" id="tips">
+    <div class="section-header">
+      <div class="section-num">12</div>
+      <div class="section-title">STRATEGIES &amp; PRO TIPS</div>
+      <div class="section-tag">ADVANCED PLAY</div>
+    </div>
+    <div class="section-body">
+
+      <div class="step-list">
+
+        <div class="step">
+          <div class="step-n">◈</div>
+          <div class="step-body">
+            <div class="step-title">READ BEFORE YOU CLICK — THE TIMER WAITS FOR YOU</div>
+            <div class="step-desc">The countdown does not start until your first click. Spend as much time as you need reading the sequences and tracing a route through the matrix with your eyes. On Level 10 with 10 daemons and a 9×9 grid, this planning phase can be the difference between 3 stars and failure.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">◈</div>
+          <div class="step-body">
+            <div class="step-title">LOOK FOR CODES THAT APPEAR IN MULTIPLE SEQUENCES</div>
+            <div class="step-desc">If two sequences share a common code (like <em>FF</em>), picking that one code can advance both sequences simultaneously. Finding these overlaps is the key to solving everything within the buffer limit. Look for shared suffixes and prefixes between sequences.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">◈</div>
+          <div class="step-body">
+            <div class="step-title">TRACE YOUR PATH BEFORE TOUCHING ANYTHING</div>
+            <div class="step-desc">Starting from the top row, mentally trace a route through the matrix: which column does picking code X put you in? What row does the next pick lock you to? Can you reach all the codes you need without getting cornered? The game guarantees a valid solution exists — your job is to find it.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">◈</div>
+          <div class="step-body">
+            <div class="step-title">SHORTER SEQUENCES FIRST TO EARN BONUS TIME EARLY</div>
+            <div class="step-desc">If two routes are equally viable, favor the one that completes a shorter sequence sooner. Getting that +1s or +2s bonus earlier gives you more cushion. On higher levels, banking bonus time from the first few daemons can save a run that would otherwise expire.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">◈</div>
+          <div class="step-body">
+            <div class="step-title">WATCH THE ACTIVE LANE — NOT JUST THE CODES</div>
+            <div class="step-desc">Every pick locks you into a lane (row or column). Cells outside that lane are dimmed and unclickable. Keep half your attention on which lane is active and where it can take you next. Running into a fully-used lane means instant failure.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">◈</div>
+          <div class="step-body">
+            <div class="step-title">USE RESET FREELY — IT IS FREE AND INSTANT</div>
+            <div class="step-desc">There is no penalty for resetting. Press <span class="key">R</span> any time you realize your current path cannot work. The level regenerates with a fresh solvable layout. On hard levels, it is often smarter to reset immediately when you see no path than to waste time on a doomed run.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">◈</div>
+          <div class="step-body">
+            <div class="step-title">EVERY LEVEL IS GUARANTEED SOLVABLE</div>
+            <div class="step-desc">The game uses a mathematical path algorithm (DFS backtracking) to ensure every generated grid always has a valid solution path. If you feel stuck, the path exists — you just need to find it. You will never face an impossible puzzle.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-n">◈</div>
+          <div class="step-body">
+            <div class="step-title">LEVEL 10 STRATEGY — PLAN FOR 3-4 SECONDS PER DAEMON</div>
+            <div class="step-desc">With 10 sequences to solve in under 30 seconds for 3 stars, you are targeting roughly 3 seconds per daemon. This is not about speed of clicking — it is about planning a route so efficient that you chain daemon completions in rapid succession. Spend 10–15 seconds planning before your first click, then execute your memorized path cleanly.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- FOOTER -->
+  <div class="page-footer">
+    <div>BREACH PROTOCOL // NETRUNNER OS v4.0 // OPERATOR FIELD MANUAL</div>
+    <div>EVERY LEVEL IS GUARANTEED SOLVABLE — THE PATH ALWAYS EXISTS</div>
+    <br>
+    <a href="index.html" class="play-btn">⚡ JACK IN — PLAY NOW</a>
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+/* Matrix rain canvas */
+(function(){
+  const cv = document.getElementById('rain');
+  const ctx = cv.getContext('2d');
+  let cols, drops;
+  function rs() {
+    cv.width = innerWidth; cv.height = innerHeight;
+    cols = Math.floor(cv.width / 16);
+    drops = new Array(cols).fill(1);
+  }
+  rs(); window.addEventListener('resize', rs);
+  const MC = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZアイウエオカキクケコ';
+  setInterval(()=>{
+    ctx.fillStyle = 'rgba(5,10,5,0.05)'; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle = '#00ff00'; ctx.font = '14px Share Tech Mono, monospace';
+    for(let i=0;i<cols;i++){
+      ctx.fillText(MC[Math.floor(Math.random()*MC.length)], i*16, drops[i]*16);
+      if(drops[i]*16 > cv.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }, 60);
+})();
+</script>
+
+</body>
+</html>
